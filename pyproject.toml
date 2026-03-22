@@ -1,0 +1,14 @@
+[project]
+name = "web-search"
+version = "0.1.0"
+description = "MCP server for web search via SearXNG"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "httpx>=0.28.1",
+    "markdownify>=1.2.2",
+    "mcp[cli]>=1.26.0",
+]
+
+[project.scripts]
+web-search = "main:main"

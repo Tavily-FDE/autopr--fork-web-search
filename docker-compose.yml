@@ -1,0 +1,28 @@
+services:
+  searxng:
+    image: searxng/searxng:latest
+    volumes:
+      - ./searxng:/etc/searxng
+    networks:
+      - mcp-net
+    restart: unless-stopped
+    # Not exposed externally; only accessible to mcp service within mcp-net
+
+  mcp:
+    build: .
+    image: web-search-mcp
+    environment:
+      - MCP_TRANSPORT=sse
+      - SEARXNG_URL=http://searxng:8080
+      - FASTMCP_HOST=0.0.0.0
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - searxng
+    networks:
+      - mcp-net
+    restart: unless-stopped
+
+networks:
+  mcp-net:
+    driver: bridge

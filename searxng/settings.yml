@@ -1,0 +1,12 @@
+use_default_settings: true
+
+server:
+  secret_key: "web-search-mcp-secret-key"
+  limiter: false      # Disable rate limiting for API use
+  image_proxy: false
+
+search:
+  safe_search: 0
+  formats:
+    - html
+    - json            # Required: enables JSON API used by web_search tool
