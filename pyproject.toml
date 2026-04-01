@@ -8,6 +8,7 @@ dependencies = [
     "httpx>=0.28.1",
     "markdownify>=1.2.2",
     "mcp[cli]>=1.26.0",
+    "tavily-python>=0.5.0",
 ]
 
 [project.scripts]

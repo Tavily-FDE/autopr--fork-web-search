@@ -20,5 +20,6 @@ EXPOSE 8000
 # Default to stdio; override with -e MCP_TRANSPORT=sse at runtime
 ENV MCP_TRANSPORT=stdio
 ENV SEARXNG_URL=http://searxng:8080
+ENV SEARCH_PROVIDER=searxng
 
 ENTRYPOINT ["uv", "run", "python", "main.py"]

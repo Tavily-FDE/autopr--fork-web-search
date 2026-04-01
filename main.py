@@ -4,8 +4,11 @@ from typing import Literal, cast
 import httpx
 from markdownify import markdownify
 from mcp.server.fastmcp import FastMCP
+from tavily import AsyncTavilyClient
 
 SEARXNG_URL = os.getenv("SEARXNG_URL", "http://localhost:8080")
+SEARCH_PROVIDER = os.getenv("SEARCH_PROVIDER", "searxng")
+TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "")
 
 mcp = FastMCP(
     "web-search",
@@ -15,7 +18,7 @@ mcp = FastMCP(
 
 @mcp.tool()
 async def web_search(query: str, num_results: int = 10) -> str:
-    """Search the web using SearXNG and return results.
+    """Search the web and return results.
 
     Args:
         query: The search query string.
@@ -23,6 +26,14 @@ async def web_search(query: str, num_results: int = 10) -> str:
     """
     num_results = min(num_results, 50)
 
+    if SEARCH_PROVIDER == "tavily":
+        return await _tavily_search(query, num_results)
+
+    return await _searxng_search(query, num_results)
+
+
+async def _searxng_search(query: str, num_results: int) -> str:
+    """Search using SearXNG."""
     params = {
         "q": query,
         "format": "json",
@@ -35,6 +46,31 @@ async def web_search(query: str, num_results: int = 10) -> str:
         data = response.json()
 
     results = data.get("results", [])[:num_results]
+
+    if not results:
+        return f"No results found for: {query}"
+
+    lines = [f"Search results for: {query}\n"]
+    for i, result in enumerate(results, 1):
+        title = result.get("title", "No title")
+        url = result.get("url", "")
+        content = result.get("content", "No description available")
+        lines.append(f"{i}. **{title}**")
+        lines.append(f"   URL: {url}")
+        lines.append(f"   {content}")
+        lines.append("")
+
+    return "\n".join(lines)
+
+
+async def _tavily_search(query: str, num_results: int) -> str:
+    """Search using Tavily."""
+    tavily_client = AsyncTavilyClient(api_key=TAVILY_API_KEY)
+    # Tavily max_results caps at 20
+    tavily_max = min(num_results, 20)
+    response = await tavily_client.search(query=query, max_results=tavily_max)
+
+    results = response.get("results", [])
 
     if not results:
         return f"No results found for: {query}"
